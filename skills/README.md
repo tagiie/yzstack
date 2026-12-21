@@ -11,3 +11,12 @@
 审查 Git 或 SVN 工作副本中的未提交改动。默认按需求审查，也可指定 Ticket。对照本地 `ai-resource/` 文档，分别报告规范、需求和正确性问题。只写审查报告，修复和提交由调用方决定。
 
 默认加载 `SKILL.md`。如需中文版，将中文对照复制为安装目录中的 `SKILL.md`，两种语言选一份即可。
+
+
+## interrogate · 轻量反例审查
+
+[英文入口](interrogate/SKILL.md) · [中文对照](interrogate/SKILL.zh-CN.md) · [设计参考 Poteto Interrogate](https://github.com/poteto/plugins/blob/main/pstack/skills/interrogate/SKILL.md)
+
+高风险改动完成常规审查和修复后，新开会话，可手动换一个模型。输入 `/interrogate` 审查当前需求，或用 `/interrogate TICKET-003` 指定单票。不要附上第一轮报告。
+
+单模型最多检查三个关键假设，结果只在对话中展示。默认加载英文版，使用中文时把中文文件复制为安装目录中的 `SKILL.md`。
