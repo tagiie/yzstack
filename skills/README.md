@@ -20,3 +20,9 @@
 高风险改动完成常规审查和修复后，新开会话，可手动换一个模型。输入 `/interrogate` 审查当前需求，或用 `/interrogate TICKET-003` 指定单票。不要附上第一轮报告。
 
 单模型最多检查三个关键假设，结果只在对话中展示。默认加载英文版，使用中文时把中文文件复制为安装目录中的 `SKILL.md`。
+
+## yz-test-plan · 开发前测试计划
+
+[英文入口](yz-test-plan/SKILL.md) · [中文对照](yz-test-plan/SKILL.zh-CN.md)
+
+根据需求、Spec 或 Ticket 生成 Given / When / Then 用例表，按 UT、CT、E2E 分层，标出优先级、TDD 候选和验收覆盖缺口。仅设计测试计划。
