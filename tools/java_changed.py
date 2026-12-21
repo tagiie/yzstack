@@ -1,4 +1,4 @@
-"""Local-only Java checks. Run from a standard Maven module, Python 3.9+."""
+"""Git/Gerrit Java checks. Run from a standard Maven module, Python 3.9+."""
 import argparse
 from pathlib import Path
 import re
@@ -17,6 +17,8 @@ def git(*args):
 
 
 def changes(base):
+    if git("ls-files", "-u", "--", str(SRC)):
+        raise ValueError("Resolve Git conflicts first")
     if base:
         base = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").strip()
     changed = {}
@@ -35,6 +37,8 @@ def changes(base):
         diff = git("diff", "--no-ext-diff", "--no-textconv", "-U0", base, "--", name)
         hunks = [(int(n), int(size or 1)) for n,size in
                  re.findall(r"^@@ -[0-9,]+ \+(\d+)(?:,(\d+))? @@", diff, re.M)]
+        if not hunks and "Binary files" in diff:
+            raise ValueError("Cannot inspect binary diff: " + name)
         if any(size for _,size in hunks):
             changed[name] = hunks
     return changed
@@ -49,7 +53,10 @@ def findings(changed, cs, sb):
             yield f"{path}:{line or '?'} {message}"
 
     for f in cs.findall("file"):
-        name = Path(f.attrib["name"]).resolve().relative_to(Path.cwd()).as_posix()
+        path = Path(f.attrib["name"]).resolve()
+        if not path.is_relative_to(Path.cwd().resolve()):
+            continue
+        name = path.relative_to(Path.cwd().resolve()).as_posix()
         for e in f.findall("error"):
             yield from report(name, int(e.get("line","0")), "Checkstyle "+e.get("message",""))
     for bug in sb.findall("BugInstance"):
@@ -67,16 +74,24 @@ def findings(changed, cs, sb):
 
 def main():
     p = argparse.ArgumentParser()
-    g = p.add_mutually_exclusive_group(required=True)
+    g = p.add_mutually_exclusive_group()
     g.add_argument("--base", help="commit or ref to compare against")
     g.add_argument("--all", action="store_true")
     p.add_argument("--reports-only", action="store_true", help="filter existing reports only")
+    p.add_argument("--list-only", action="store_true", help="show scope without Maven or XML")
     args = p.parse_args()
     if not SRC.is_dir() or not Path("pom.xml").is_file():
         raise ValueError("Run from a module with pom.xml and src/main/java")
-    changed = changes(args.base)
+    changed = changes(None if args.all else (args.base or "HEAD"))
     if not changed:
         print("No added or modified Java lines in scope. Analysis skipped.")
+        return 0
+    for name, ranges in sorted(changed.items()):
+        lines = "whole file" if ranges is None else ", ".join(
+            str(n) if size == 1 else f"{n}-{n+size-1}" for n, size in ranges if size)
+        print(f"{name}: {lines}")
+    if args.list_only:
+        print("Scope only. No analysis performed.")
         return 0
     files = [TARGET/"checkstyle-result.xml", TARGET/"spotbugsXml.xml"]
     if not args.reports_only:
@@ -99,6 +114,9 @@ def main():
     cs,sb = [ET.parse(f).getroot() for f in files]
     if cs.tag!="checkstyle" or sb.tag!="BugCollection" or not cs.findall("file"):
         raise ValueError("Missing or invalid analysis results")
+    covered = {Path(f.attrib["name"]).resolve() for f in cs.findall("file")}
+    if any(Path(name).resolve() not in covered for name in changed):
+        raise ValueError("Checkstyle report missing in-scope files. Verify module and report.")
     errors = sb.find("Errors")
     if errors is not None and (len(errors) or int(errors.get("errors","0"))):
         raise ValueError("SpotBugs analysis incomplete. Inspect XML.")
