@@ -1,6 +1,6 @@
 # Java 静态检查｜个人使用，不改业务仓库
 
-2026-12-19 · [本地脚本](../tools/java_changed.py) · [行动项](../ACTION_PLAN.md)
+2026-12-19 · [本地脚本](../tools/java_changed.py) · [行动项](../actions/README.md)
 
 **推荐做法**　将脚本放在个人工具目录，用一条命令执行编译、报告生成和范围过滤。不要反复把插件加进业务 POM 再删掉。后者容易误提交，也可能在恢复 POM 时覆盖真正的依赖变更。脚本只在主动运行时生效，不改共享 POM、settings.xml、CI 或 Git hooks。其他开发者照常编译。普通 mvn compile 不会自动调用本脚本。
 
