@@ -1,6 +1,6 @@
 # Java 本地静态检查 · Git / Gerrit 与 SVN
 
-在 Windows PowerShell 中按项目选一个脚本。两个脚本相互独立，只需下载一个。默认检查本地未提交改动，旧项目建议先预览范围。
+在 Git Bash 中按项目选一个脚本。两个脚本相互独立，只需下载一个。默认检查本地未提交改动，旧项目建议先预览范围。
 
 | 工作副本 | 点击下载源码，按原文件名保存 | 默认基准 |
 | --- | --- | --- |
@@ -11,37 +11,40 @@
 
 在个人目录下创建 devtools 文件夹，把选好的脚本放进去。已下载整个 yzstack 的用户也可以从仓库根目录复制。
 
-~~~powershell
-New-Item -ItemType Directory -Force "$HOME\devtools" | Out-Null
-Copy-Item .\tools\java_changed*.py "$HOME\devtools\"
+~~~bash
+mkdir -p "$HOME/devtools"
+# 仅在已下载整个仓库时，从 yzstack 根目录执行下一行
+cp tools/java_changed*.py "$HOME/devtools/"
 ~~~
 
-切换到同时包含 pom.xml 和 src/main/java 的业务模块目录。下面两段二选一，在同一个 PowerShell 窗口执行。预览只需要 Python 3.9+ 和对应的命令行客户端，不会启动 Maven。
+切换到同时包含 pom.xml 和 src/main/java 的业务模块目录。下面两段二选一，在同一个 Git Bash 窗口执行。预览只需要 Python 3.9+ 和对应的命令行客户端，不会启动 Maven。
+
+Git Bash 赋值写成 `check=...`，等号两侧不留空格。新开终端后重新执行对应的预览段。出现 `Unknown option: --list-only` 时，用 `ls -l "$check"` 核对脚本路径。
 
 ### Git / Gerrit
 
-~~~powershell
-$check = "$HOME\devtools\java_changed.py"
+~~~bash
+check="$HOME/devtools/java_changed.py"
 git status --short
-python $check --list-only
+python "$check" --list-only
 ~~~
 
 ### SVN
 
-~~~powershell
-$check = "$HOME\devtools\java_changed_svn.py"
+~~~bash
+check="$HOME/devtools/java_changed_svn.py"
 svn status src/main/java
-python $check --list-only
+python "$check" --list-only
 ~~~
 
 预览中 `A.java: 12-15, 23` 表示检查第 12 到 15 行及第 23 行。`whole file` 表示整个文件。确认范围正确后再正式运行。
 
 ### 两套工具共用的正式检查命令
 
-~~~powershell
+~~~bash
 mvn -v
-python $check
-$LASTEXITCODE
+python "$check"
+echo "$?"
 ~~~
 
 | 看到什么 | 如何处理 |
@@ -69,7 +72,7 @@ $LASTEXITCODE
 
 ### 正式运行前
 
-适用 Windows PowerShell、Python 3.9+（仅标准库）、对应的 Git 或 SVN 命令行客户端、能直接运行 mvn compile 的 Maven Java 模块。先用项目兼容的 JDK、Maven 和制品仓库。脚本固定 Checkstyle Maven 插件 3.6.0 和 SpotBugs Maven 插件 4.10.5.0。若制品仓库或 JDK 不支持，按项目兼容版本修改个人副本。不要为了分析升级共享项目。
+适用 Git Bash、Python 3.9+（仅标准库）、对应的 Git 或 SVN 命令行客户端、能直接运行 mvn compile 的 Maven Java 模块。先用项目兼容的 JDK、Maven 和制品仓库。脚本固定 Checkstyle Maven 插件 3.6.0 和 SpotBugs Maven 插件 4.10.5.0。若制品仓库或 JDK 不支持，按项目兼容版本修改个人副本。不要为了分析升级共享项目。
 
 确认 target 已忽略。脚本执行模块原有编译生命周期，Maven 可能下载依赖。日志和报告留在本机。提交前检查工作副本状态。
 
@@ -77,28 +80,30 @@ $LASTEXITCODE
 
 | 命令 | 用途 |
 | --- | --- |
-| `python $check --all` | 全量检查当前模块的生产 Java 文件，适合新项目 |
-| `python $check --reports-only` | 仅过滤已有报告，须自行确认 XML 是刚生成的 |
-| `python $check --all --list-only` | 只列出全量范围，不跑 Maven |
+| `python "$check" --all` | 全量检查当前模块的生产 Java 文件，适合新项目 |
+| `python "$check" --reports-only` | 仅过滤已有报告，须自行确认 XML 是刚生成的 |
+| `python "$check" --all --list-only` | 只列出全量范围，不跑 Maven |
 
 ### Git 专用 · 跨多次提交复查 Ticket
 
 最简单的办法是在干净、独立的 Ticket 分支开工前记录起点，跨会话时保留该 SHA。
 
-~~~powershell
-$base = git rev-parse HEAD
-# 开发、分几次提交后，在同一个 PowerShell 中运行
-python $check --base $base
+~~~bash
+base=$(git rev-parse HEAD)
+# 开发、分几次提交后，在同一个 Git Bash 中运行
+python "$check" --base "${base:?请先记录起点}"
 ~~~
 
 已经开工则用实际目标分支的共同祖先。下例假设本地已有最新 origin/main，若团队用 develop，请换成对应引用。
 
-~~~powershell
-$base = git merge-base HEAD origin/main
-if ($LASTEXITCODE -ne 0) { throw "请检查目标分支" }
-git diff --stat $base
-python $check --base $base
-git diff --cached --name-only
+~~~bash
+if base=$(git merge-base HEAD origin/main); then
+  git diff --stat "$base"
+  git diff --cached --name-only
+  python "$check" --base "$base"
+else
+  echo "请检查目标分支" >&2
+fi
 ~~~
 
 **范围由差异决定，不按作者识别。** 混入其他开发者提交会一起检查。优先一票一分支。脚本把改名或移动当成新路径，整文件格式化也会扩大差异。纯改名建议独立提交后重设起点。不要为了过检查清理整个旧文件。
@@ -107,7 +112,7 @@ git diff --cached --name-only
 
 脚本依次调用以下目标，使用生成报告的 goal，避免按全仓历史告警直接失败。下面的命令仅供排障，手工执行时可能显示旧问题。
 
-~~~powershell
+~~~bash
 mvn -B compile org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:checkstyle com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0:spotbugs "-Dcheckstyle.config.location=google_checks.xml" "-Dcheckstyle.output.format=xml" "-Dspotbugs.xmlOutput=true"
 ~~~
 
@@ -117,7 +122,7 @@ mvn -B compile org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:checkstyle
 
 - **过滤报告不等于只分析改动行。** 两个插件需要文件或类上下文。旧代码照样可能出现在原始 XML 中。项目原本编译失败、已有门禁失败、解析不了旧语法或依赖缺失时，不能把结果当作通过。
 - 行命中与新增缺陷是两种口径。改一行可能触发旧行上的空指针，也可能只是碰到已有问题。普通修改只按 SpotBugs 主位置起始行和 Checkstyle 行号筛选。无可映射源码路径的缺陷可能漏掉。高风险改动可另外在独立工作树对基线和当前代码以相同版本及规则生成报告，对比缺陷类型、类、方法及上下文，不用绝对行号判断是否新增。这是可选复核，不加入默认阻断。
-- 默认仅覆盖标准 src/main/java 和 target 布局，不覆盖测试源码、生成代码或自定义输出。多模块先按项目规定准备依赖，再进入各个变更模块分别运行。若只能从根构建，先在根目录用上面的 Maven 命令生成报告，再进入各模块执行 python $check --reports-only；此模式不校验报告新鲜度，务必先确认刚刚生成。
+- 默认仅覆盖标准 src/main/java 和 target 布局，不覆盖测试源码、生成代码或自定义输出。多模块先按项目规定准备依赖，再进入各个变更模块分别运行。若只能从根构建，先在根目录用上面的 Maven 命令生成报告，再进入各模块执行 python "$check" --reports-only；此模式不校验报告新鲜度，务必先确认刚刚生成。
 - 如果担心残留字节码，在独立工作区按项目惯例做干净构建后再跑。不要修改共享构建来绕过已有检查。
 
 ## 本地首次验收
@@ -133,7 +138,7 @@ mvn -B compile org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:checkstyle
 
 ## 常见问题
 
-- 提示找不到 svn 时，在 PowerShell 执行 `svn --version`。只有图形客户端时，确认已安装命令行组件并加入 PATH，重开终端。
+- 提示找不到 svn 时，在 Git Bash 执行 `svn --version`。只有图形客户端时，确认已安装命令行组件并加入 PATH，重开终端。
 - 找不到模块时，确认当前目录有 pom.xml 和 src/main/java。脚本保存在个人目录，执行位置是业务模块。
 - 预览有文件但正式运行失败时，先看 Local Maven log 中第一条构建错误。检查 JDK、插件仓库和依赖，再核实两个 XML 文件及其时间。Checkstyle 报告缺少范围内的文件也会报检查不完整。
 - SVN 大范围改动时每个修改文件会读取一次 BASE。相同内容重复出现时，行号划分可能与客户端界面略有不同。
