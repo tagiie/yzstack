@@ -1,0 +1,4 @@
+interface:
+  display_name: "PoC 技术可行性验证"
+  short_description: "根据研发阶段和环境选择最小实验，实跑关键链路并给出可复现的结论"
+  default_prompt: "用 $poc 验证当前方案最不确定的一段链路，隔离实验并给出证据和建议。"
