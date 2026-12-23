@@ -10,6 +10,7 @@
 | 登录后谁认得我，第三方又证明了什么 | [登录、认证与授权 · 16 章](auth/README.md) | 一张登录时序图和撤销策略 |
 | 明天就要讨论设计 | [两份评审清单](review.md) | 带证据的批准或退回意见 |
 | 读到术语或需要人陪练 | [术语速查](glossary.md) · [AI 助教](coach.md) | 用自己的话解释取舍 |
+| 梳理 Google 生态、区分 Gemini 与 Claude、搭建多 AI 工作流 | [Google 生态与多 AI 协同实战指南](google-ecosystem/README.md) | 一张生态联动图和开发者多模型协作规范 |
 
 ## 先看一次跨章节的故障
 
