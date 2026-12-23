@@ -1,6 +1,6 @@
 # Google 完整生态与多 AI 协同实战指南（开发者版）
 
-[学习首页](../README.md)
+[全部科目](../)
 
 > **适用人群**：软件工程师、全栈开发者、技术写作者  
 > **阅读目标**：系统掌握 Google 生态的应用版图与联动方式；彻底厘清 **Gemini** 与 **Anthropic (Claude)** 的关系与差异；建立一套结合 **Google 生态 + Claude + Gemini + ChatGPT** 的高效率开发与协作最佳实践（Best Practice）。
