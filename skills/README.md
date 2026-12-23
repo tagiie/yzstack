@@ -26,3 +26,9 @@
 [英文入口](yz-test-plan/SKILL.md) · [中文对照](yz-test-plan/SKILL.zh-CN.md)
 
 根据需求、Spec 或 Ticket 生成 Given / When / Then 用例表，按 UT、CT、E2E 分层，标出优先级、TDD 候选和验收覆盖缺口。仅设计测试计划。
+
+## yz-test-plan-review · 测试计划审查
+
+[英文入口](yz-test-plan-review/SKILL.md) · [中文对照](yz-test-plan-review/SKILL.zh-CN.md)
+
+首次生成或重大修改后，先根据需求独立推导场景，再对照完整计划检查断言、覆盖与可执行性。默认按风险选择 Simple（单人）或 Complex（双人独立审查），支持手动指定。只返回审查结论。
