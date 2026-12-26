@@ -1,123 +1,39 @@
-# 第 7 章　在本机看见浏览器、系统与 Java 的代理边界
+# 07　系统里配了代理，哪个程序真的会用？
 
-浏览器打开了代理，运行在同一台机器上的 Java 客户端也会走吗？先观察两个程序各自把连接交给谁。为了不依赖公网、真实代理或抓包权限，这里用两个只监听回环地址的接收端。
+系统代理是一组可以被应用读取的访问建议或策略。它能告诉程序代理在哪，哪些目标例外，或者应该按什么规则选择。发起通信的那段软件叫**网络客户端**。同一设备可以有浏览器自己的客户端、App 内的客户端、Java 程序创建的多个客户端。它们未必读取同一份配置。
 
-## 设置是由谁读取的
+代理设置常见三种形式。手工指定固定代理，列出一组跳过代理的目标，或使用自动选择脚本（PAC）。PAC 收到网址和主机名等信息后，返回代理或直连等候选。候选有多个时，实际使用哪一个还取决于客户端的失败处理。这里的 DIRECT 表示应用这一层选择直接连接目标。至于网络包怎样离开设备，仍由系统路由决定。
 
-操作系统可以提供代理地址、例外列表或自动配置脚本。是否读取这些值，由发请求的网络栈和有效策略决定。浏览器可能沿用系统配置，也可能有自己的设置、扩展或管理策略。PAC 是用于选择代理的脚本，一次计算可以返回代理、直连或多个候选。例如以下教学规则只为书店主机指定代理。
+## 先做一个不需要安装工具的对照
 
-```js
-function FindProxyForURL(url, host) {
-  if (host === "books.example") return "PROXY proxy.example:3128"
-  return "DIRECT"
-}
-```
+准备两个只在本机等候连接的教学接收端。甲在 `127.0.0.1:18761`，代表目标网站。乙在 `127.0.0.1:18762`，代表代理。它们只报告自己收到了什么，不访问外网。测试名字在本机指向甲，实验客户端按表中规则选择，假设没有针对本机的额外绕过规则。
 
-这里 `img.books.example` 也会直连。若给代理结果追加直连候选，某些连接失败时浏览器可能回退到直连。哪些失败会触发回退由实现决定。把“代理不可用时必须停止”的需求交给这样的配置就有风险。脚本或代理例外在浏览器里生效，也不会自动改写所有进程的套接字。
+先用纸遮住最后两列，想一想哪个接收端会有记录。
 
-以 JDK 21 为例，`java.net.useSystemProxies` 默认是 `false`，在支持的平台上可启用，且这个属性在启动时检查一次。默认选择器还可能受 `https.proxyHost`、`http.nonProxyHosts` 等属性影响。显式配置的 `HttpClient` 可以使用自己的 `ProxySelector`。第三方库有各自的约定。curl 还会读取代理环境变量及 `NO_PROXY`。排障时要记录运行中的客户端，单看桌面的开关很容易漏掉这些条件。
+| 轮次 | 同一程序里的选择 | 有记录的一端 | 它能听到的第一项要求 |
+|---|---|---|---|
+| 甲轮 | 访问普通 HTTP 目标，明确直连 | 甲 | 取本站的书目路径 |
+| 乙轮 | 目标完全相同，明确请乙转交 | 乙 | 取一个包含站点和路径的完整目标 |
+| 丙轮 | 改为 HTTPS 书店，仍请乙转交 | 乙 | CONNECT，请接通书店的 443 |
 
-依据为 [Chromium 代理选择与回退](https://chromium.googlesource.com/chromium/src/+/HEAD/net/docs/proxy.md)、[JDK 21 网络属性](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/doc-files/net-properties.html)、[HttpClient.Builder](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Builder.html) 和 [curl 手册](https://curl.se/docs/manpage.html)（核对日期 2026-12-24）。
+乙没有转发能力，丙轮如果明确拒绝接通，浏览器就会失败。它却很好地证明客户端把第一步交给了乙。这个实验能证明所选的第一个应用层对端，不能拿来证明网站是否能打开，或最后使用了哪个公网出口。
 
-## 动手看第一跳
+## 把观察搬回浏览器和 Java
 
-准备一个临时目录、两个终端、Python 3、curl 和完整的 JDK 21。命令按 POSIX shell 写。端口如被占用，换两个空闲的高端口，并在所有代码里同步修改。实验只用匿名请求，不修改系统设置。
+浏览器可能采用系统选择，也可能被自己的配置、扩展或设备管理规则影响。有些客户端默认对回环地址直连。所以“我在本机搭了一个网页，它没走代理”也可能只验证了一项例外。真实对照应使用自己管理的同一测试站点，记录实际匹配的规则。
 
-将下面内容保存为 `observe.py`。18761 扮演网站，18762 扮演代理接收端。后者只展示请求，**不会向外转发**。两个端口都返回自己的端口号与收到的请求行。
+Java 的情况也能从熟悉的对象关系理解。Java 21 的标准 HTTP 客户端可以各自指定一个负责选择代理的对象，叫 ProxySelector。一个程序完全可以让读书目用的客户端走代理，让查健康状态的客户端直连。系统设置、Java 运行环境的默认选择和某个库的显式配置，都只是候选证据。其他网络库还可能有自己的实现。
 
-```python
-from http.server import BaseHTTPRequestHandler, HTTPServer
-from threading import Thread
+设浏览器的 PAC 对书店选 P，App 的书目客户端显式直连，App 的帮助页用的却是内嵌浏览器。三处都写着“访问纸舟”。帮助页经 P 打开，只证明内嵌浏览器的路径，不能替书目客户端作证。
 
-class Observe(BaseHTTPRequestHandler):
-    def answer(self, status):
-        line = f"{self.server.server_port} | {self.requestline}\n"
-        body = line.encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+## 哪种记录最值得留？
 
-    def do_GET(self):
-        self.answer(200)
+在获准的测试环境中，先固定完整目标、时间和使用的客户端，再记录实际选中的代理、最终建立连接的对端，以及代理是否接收到匹配的请求。网页能显示时，还要排除它直接复用了缓存。只改一个客户端的选择，发起一条新连接，检查改变是否跟着它走。浏览器的网络面板适合读网址、时序和状态。实际代理选择还可能需要客户端的网络日志或代理侧记录。
 
-    def do_CONNECT(self):
-        self.answer(403)
+如果应用确实选择了 DIRECT，而网站却看到统一的远程出口，前面的判断依然可能全对。下一章把观察位置从发请求的程序移到操作系统。
 
-with HTTPServer(("127.0.0.1", 18761), Observe) as site, \
-     HTTPServer(("127.0.0.1", 18762), Observe) as proxy:
-    Thread(target=proxy.serve_forever, daemon=True).start()
-    try:
-        site.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        proxy.shutdown()
-```
-
-终端一执行 `python3 observe.py` 并保持运行。终端二依次执行以下命令。先强制直连，再显式指定代理且清空绕过列表，最后只改例外。
-
-```sh
-url=http://127.0.0.1:18761/books/42
-curl -q --noproxy '*' "$url"
-curl -q --proxy http://127.0.0.1:18762 --noproxy '' "$url"
-curl -q --proxy http://127.0.0.1:18762 --noproxy 127.0.0.1 "$url"
-```
-
-预计会看到以下三行。
-
-```text
-18761 | GET /books/42 HTTP/1.1
-18762 | GET http://127.0.0.1:18761/books/42 HTTP/1.1
-18761 | GET /books/42 HTTP/1.1
-```
-
-第二次收件端变了，请求行里还多了协议和主机。第三次代理地址仍在命令里，绕过列表改变了最终选择。若用浏览器简单复做，某些浏览器会隐式绕过回环地址，不能据此推断外部网站也被绕过。可在开发者工具中看请求是否真的上网、协议和远端地址，再对照接收端日志。
-
-## 同一进程也能有两种选择
-
-将以下内容保存为 `RouteDemo.java`。两个客户端强制使用 HTTP/1.1，使请求行便于比较。
-
-```java
-import java.net.*;
-import java.net.http.*;
-import java.time.Duration;
-
-class RouteDemo {
-    static void read(ProxySelector selector) throws Exception {
-        try (var client = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .proxy(selector)
-                .connectTimeout(Duration.ofSeconds(3))
-                .build()) {
-            var request = HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:18761/books/42"))
-                .timeout(Duration.ofSeconds(5)).GET().build();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            System.out.print(response.body());
-        }
-    }
-
-    public static void main(String[] args) throws Exception {
-        read(HttpClient.Builder.NO_PROXY);
-        read(ProxySelector.of(new InetSocketAddress("127.0.0.1", 18762)));
-    }
-}
-```
-
-执行 `java RouteDemo.java`。预期先后对应刚才的前两行。`NO_PROXY` 是此处传给构造器的 Java 常量，和 curl 读取的同名环境变量没有联动。若两个客户端都输出预期结果，就能确认同一 JVM 内对同一个目标也可以做不同选择。
-
-最后，利用模拟端明确拒绝 CONNECT 的行为，观察一次有意制造的失败。
-
-```sh
-curl -q -v --noproxy '' --proxy http://127.0.0.1:18762 https://books.example/
-```
-
-终端一应出现 `CONNECT books.example:443 HTTP/1.1` 和 403，终端二报告隧道失败。这个目标无需在公网解析。实验没有完成网站 TLS，也没有测到公网出口。它验证的是客户端把什么交给了哪个本机接收端。结束时在终端一按 Ctrl+C。
-
-实现参考 [Python http.server](https://docs.python.org/3/library/http.server.html)、[Java 单文件启动](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)、[ProxySelector.of](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ProxySelector.html) 及 [Chrome 网络面板](https://developer.chrome.com/docs/devtools/network/reference/)（核对日期 2026-12-24）。实验接收端仅限本机教学使用。
+相关资料　[Chromium 代理选择](https://chromium.googlesource.com/chromium/src/+/HEAD/net/docs/proxy.md) · [Java 网络配置](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/doc-files/net-properties.html) · [Java HTTP 客户端](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.Builder.html) · [代理选择器](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ProxySelector.html)
 
 ---
 
-上一章　[HTTP 代理与 SOCKS5 怎样代为连接](./06-proxy-protocols.md)　·　[目录](./README.md)　·　下一章　[VPN、TUN 与分流怎样改变路径](./08-vpn-tun.md)
+[上一章 · HTTP 代理、CONNECT 和 SOCKS5 各做了什么？](06-proxy-protocols.md)　｜　[目录](README.md)　｜　[下一章 · VPN 和 TUN 在哪一步接手？](08-vpn-tun.md)

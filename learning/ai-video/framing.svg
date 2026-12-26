@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="800" viewBox="0 0 1104 800" role="img" aria-labelledby="title desc">
+<title id="title">《窗边的海》取景关系</title>
+<desc id="desc">前两幅中光线从画面宽度的百分之六十处开始，船头红点从百分之二十八处移动到百分之六十四处。第三幅虚线标出前两幅的取景范围，杯子在纸外。</desc>
+<rect width="1104" height="800" fill="#F6F5ED"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" fill="#183D50" font-size="25">
+<text x="32" y="50" font-size="35" font-weight="700">机位固定，哪一部分在动？</text>
+<text x="32" y="101" font-weight="700">S03　起点</text><text x="568" y="101" font-weight="700">S03　终点</text>
+<g transform="translate(32 119)"><rect width="504" height="283.5" fill="#357198"/><rect x="302.4" width="201.6" height="283.5" fill="#9DD8E6"/>
+<path d="M302.4 0 V283.5" stroke="white" stroke-dasharray="8 6" stroke-width="2"/>
+<text x="317" y="34" font-size="20" fill="#1B495F">60%</text>
+<g transform="translate(141.12,155.925) scale(1)">
+<ellipse cx="-42" cy="23" rx="56" ry="5" fill="#214658" opacity=".25"/>
+<path d="M-85,-6 L-48,-49 -12,-6 Z" fill="#FDD977"/><path d="M-48,-49 L-38,-7 -10,-7 Z" fill="#FFEFBE"/>
+<path d="M-101,-10 L17,-10 -7,20 -77,20 Z" fill="#EDA63E"/><path d="M-101,-10 L-39,6 17,-10 -7,20 -77,20 Z" fill="#FFCC57"/><path d="M-39,6 L-7,20 -77,20 Z" fill="#F7B941"/>
+<circle cx="0" cy="0" r="5.3" fill="#B62D27"/></g>
+<path d="M141.12 166 V228" stroke="#FFFDF5" stroke-width="2"/>
+<rect x="100.12" y="228" width="82" height="38" rx="19" fill="#133C57"/><text x="141.12" y="255" text-anchor="middle" font-weight="700" font-size="23" fill="white">28%</text></g><g transform="translate(568 119)"><rect width="504" height="283.5" fill="#357198"/><rect x="302.4" width="201.6" height="283.5" fill="#9DD8E6"/>
+<path d="M302.4 0 V283.5" stroke="white" stroke-dasharray="8 6" stroke-width="2"/>
+<text x="317" y="34" font-size="20" fill="#1B495F">60%</text>
+<g transform="translate(322.56,155.925) scale(1)">
+<ellipse cx="-42" cy="23" rx="56" ry="5" fill="#214658" opacity=".25"/>
+<path d="M-85,-6 L-48,-49 -12,-6 Z" fill="#FDD977"/><path d="M-48,-49 L-38,-7 -10,-7 Z" fill="#FFEFBE"/>
+<path d="M-101,-10 L17,-10 -7,20 -77,20 Z" fill="#EDA63E"/><path d="M-101,-10 L-39,6 17,-10 -7,20 -77,20 Z" fill="#FFCC57"/><path d="M-39,6 L-7,20 -77,20 Z" fill="#F7B941"/>
+<circle cx="0" cy="0" r="5.3" fill="#B62D27"/></g>
+<path d="M322.56 166 V228" stroke="#FFFDF5" stroke-width="2"/>
+<rect x="281.56" y="228" width="82" height="38" rx="19" fill="#133C57"/><text x="322.56" y="255" text-anchor="middle" font-weight="700" font-size="23" fill="white">64%</text></g>
+<text x="32" y="462" font-weight="700">S05　全景</text>
+<g transform="translate(32 483)">
+<rect width="504" height="283.5" fill="#D6B58D"/>
+<path d="M0 67 H504 M0 148 H504 M0 236 H504" stroke="#B48866" fill="none" stroke-width="2"/>
+<rect x="39" y="33" width="348" height="217" fill="#785D44" opacity=".32"/>
+<rect x="44" y="29" width="348" height="217" fill="#357198"/>
+<rect x="244.344" y="29" width="147.656" height="217" fill="#9DD8E6"/>
+<g transform="translate(255.6336,153.318) scale(0.56)">
+<ellipse cx="-42" cy="23" rx="56" ry="5" fill="#214658" opacity=".25"/>
+<path d="M-85,-6 L-48,-49 -12,-6 Z" fill="#FDD977"/><path d="M-48,-49 L-38,-7 -10,-7 Z" fill="#FFEFBE"/>
+<path d="M-101,-10 L17,-10 -7,20 -77,20 Z" fill="#EDA63E"/><path d="M-101,-10 L-39,6 17,-10 -7,20 -77,20 Z" fill="#FFCC57"/><path d="M-39,6 L-7,20 -77,20 Z" fill="#F7B941"/>
+<circle cx="0" cy="0" r="5.3" fill="#B62D27"/></g>
+<rect x="75" y="66" width="282.24" height="158.76" stroke="white" stroke-width="2" stroke-dasharray="10 5" fill="none"/>
+<ellipse cx="435" cy="156" rx="38" ry="33" fill="#5D4640" opacity=".23"/>
+<path d="M453 121 C494 115 492 155 456 152" fill="none" stroke="#FBF9F0" stroke-width="11"/>
+<rect x="407" y="105" width="58" height="69" rx="19" fill="#E8E8E1"/>
+<ellipse cx="436" cy="110" rx="30" ry="17" fill="#FFFEF5"/>
+<ellipse cx="436" cy="110" rx="23" ry="11.5" fill="#CCD4D0"/>
+</g>
+<g transform="translate(568 507)">
+<text font-size="26" font-weight="700">同一条明暗交界</text>
+<text y="44" font-size="23">上两图的亮区都从画宽的 60% 开始。</text>
+<text y="80" font-size="23">红点向右移动了画宽的 36%，</text>
+<text y="116" font-size="23">最后只有船头先进入亮区。</text>
+<path d="M0 143 H504" stroke="#ABBDBD"/>
+<text y="186" font-size="26" font-weight="700">同一个停靠位置</text>
+<text y="226" font-size="23">左图虚线框是 S03 的取景范围。</text>
+<text y="262" font-size="23">视野放宽后，才看见纸边和杯子。</text>
+</g></g></svg>
